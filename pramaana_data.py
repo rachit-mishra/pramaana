@@ -5,6 +5,7 @@ PRAMAANA_SEED = [
         "source_url": "https://warontherocks.com/2025/05/operation-sindoor-and-the-evolution-of-indias-strategy-against-pakistan/",
         "outlet": "War on the Rocks",
         "region": "india",
+        "event": "Operation Sindoor (May 2025)",
         "overall_score": 74,
         "verdict": "War on the Rocks is a peer-reviewed defence policy outlet with strong editorial standards. This piece by Arzan Tarapore traces India's strategic evolution across Uri, Balakot, and Operation Sindoor with credible sourcing and analytical restraint. The framing is Western-security-establishment adjacent, which slightly underweights Pakistani and civilian perspectives, but the core analysis is rigorously argued.",
         "dimensions": [
@@ -143,6 +144,7 @@ PRAMAANA_SEED = [
         "source_url": "https://www.geo.tv/latest/623772-operation-sindoor-the-war-on-civilians",
         "outlet": "Geo TV",
         "region": "india",
+        "event": "Operation Sindoor (May 2025)",
         "overall_score": 31,
         "verdict": "Amir Jahangir's piece in Geo TV frames Operation Sindoor entirely through Pakistani civilian casualties, without once mentioning the Pahalgam terror attack that killed 26 Indian civilians and triggered the operation. The author's WEF Country Partner Institute affiliation is foregrounded to project international legitimacy, but the piece is structurally a Pakistani government-adjacent narrative — it presents unverified casualty figures as established fact, attributes deliberate targeting of civilians without evidentiary basis, and omits all context about the terror infrastructure India stated it struck.",
         "dimensions": [
@@ -317,6 +319,7 @@ PRAMAANA_SEED = [
         "source_url": "https://m.thewire.in/article/media/government-orders-trigger-sweeping-instagram-censorship-days-after-cjp-protest",
         "outlet": "The Wire",
         "region": "india",
+        "event": "CJP Protests & Crackdown (2025)",
         "overall_score": 55,
         "verdict": "The Wire reports a real and documentable phenomenon — government orders under India's IT Act have led to content restrictions on Instagram targeting accounts that covered the CJP youth protest movement. The story raises legitimate free-expression concerns. However, the piece implies direct political causation (protest → censorship) without establishing that the orders specifically targeted protest coverage rather than other content categories, and does not engage with the legal basis under Section 69A of the IT Act under which such orders operate.",
         "dimensions": [
@@ -351,6 +354,7 @@ PRAMAANA_SEED = [
         "source_url": "https://m.thewire.in/article/rights/cjp-gives-48-hour-ultimatum-warns-centre-of-bigger-nationwide-protest",
         "outlet": "The Wire",
         "region": "india",
+        "event": "CJP Protests & Crackdown (2025)",
         "overall_score": 58,
         "verdict": "This is closer to straight news than analysis — The Wire accurately reports the CJP youth movement's demands and the July 24 meeting with BJP leaders JP Nadda and Jitendra Singh. The facts are largely verifiable and the protest events are real. However, the framing consistently positions the CJP as the righteous party and the government as stonewalling, without meaningfully engaging with the government's stated position on NEET reform or the fast-track court proposal that CJP dismissed. The headline framing ('Nothing Less Will Work') quotes the protest group without a government counter-quote.",
         "dimensions": [
@@ -385,6 +389,7 @@ PRAMAANA_SEED = [
         "source_url": "https://www.outlookindia.com/national/cjp-protests-why-public-demonstrations-need-police-permission-in-india",
         "outlet": "Outlook India",
         "region": "india",
+        "event": "CJP Protests & Crackdown (2025)",
         "overall_score": 50,
         "verdict": "Pranay Vatsa's Outlook piece uses the CJP protest as a peg to explain India's legal framework for public demonstrations under Article 19. The constitutional analysis is broadly accurate. However, the article's implicit framing — that police permission requirements are themselves a restriction on democratic protest — understates the legitimate public order rationale for permit systems, and does not engage with the fact that India's higher courts have repeatedly upheld the constitutional validity of these frameworks. The legal explainer doubles as editorial commentary without clearly separating the two.",
         "dimensions": [
@@ -421,6 +426,7 @@ PRAMAANA_SEED = [
         "source_url": "https://swarajyamag.com/defence/inside-indias-air-defence-network-that-stood-tall-during-operation-sindoor",
         "outlet": "Swarajya",
         "region": "india",
+        "event": "Operation Sindoor (May 2025)",
         "overall_score": 53,
         "verdict": "Prakhar Gupta's Swarajya piece is technically detailed and largely accurate on India's air defence systems — S-400, MRSAM, Akash, and the integrated command network. The military hardware described is real and verifiable. The editorial problem is one-directionality: the piece frames Operation Sindoor's air defence performance as an unqualified success, without engaging Pakistani claims of drone interceptions or independent assessments of system effectiveness. The headline framing ('Stood Tall') is advocacy; the technical content underneath is genuinely informative.",
         "dimensions": [
@@ -457,6 +463,7 @@ PRAMAANA_SEED = [
         "source_url": "https://www.mea.gov.in/operation-sindoor",
         "outlet": "Ministry of External Affairs, India",
         "region": "official",
+        "event": "Operation Sindoor (May 2025)",
         "overall_score": 36,
         "verdict": "The MEA's Operation Sindoor page is official government communication — transparent in its source but inherently one-sided by function. The factual claims about the Pahalgam attack and the names of terror organisations struck are largely verifiable against independent sources. However, the framing exclusively presents the Indian government's narrative: civilian harm is dismissed, casualty figures are presented from the Indian military's perspective only, and the diplomatic and humanitarian dimensions are absent. This is government communication functioning exactly as intended — advocacy, not journalism.",
         "dimensions": [

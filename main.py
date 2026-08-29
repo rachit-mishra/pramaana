@@ -143,6 +143,13 @@ async def get_result(share_id: str):
     return JSONResponse({**result, "share_id": share_id})
 
 
+@app.get("/api/pramaana/stories")
+async def stories():
+    loop = asyncio.get_event_loop()
+    data = await loop.run_in_executor(None, db.get_story_comparisons)
+    return JSONResponse(data)
+
+
 @app.get("/api/pramaana/dataset")
 async def dataset():
     loop = asyncio.get_event_loop()
@@ -201,6 +208,14 @@ async def serve_admin():
     return HTMLResponse(content=(BASE_DIR / "admin.html").read_text(encoding="utf-8"))
 
 
+@app.get("/api/admin/events")
+async def admin_events(request: Request):
+    _require_admin(request)
+    loop = asyncio.get_event_loop()
+    rows = await loop.run_in_executor(None, db.get_all_events)
+    return JSONResponse(rows)
+
+
 @app.get("/api/admin/pending")
 async def admin_pending(request: Request):
     _require_admin(request)
@@ -223,13 +238,14 @@ async def admin_approve(share_id: str, request: Request):
     body   = await request.json()
     outlet = (body.get("outlet") or "").strip()
     region = body.get("region", "india")
+    event  = (body.get("event") or "").strip()
     if not outlet:
         raise HTTPException(400, "outlet is required")
     loop = asyncio.get_event_loop()
-    ok   = await loop.run_in_executor(None, db.approve_article, share_id, outlet, region)
+    ok   = await loop.run_in_executor(None, db.approve_article, share_id, outlet, region, event)
     if not ok:
         raise HTTPException(404, "Article not found")
-    # evict from cache so leaderboard picks up new outlet/region
+    # evict from cache so leaderboard/stories pick up the new outlet/region/event
     _cache.pop(share_id, None)
     return JSONResponse({"status": "approved"})
 

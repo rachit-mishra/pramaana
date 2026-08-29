@@ -174,6 +174,8 @@
   <div class="history-list" id="history-list"></div>
 </div>
 
+<datalist id="event-options"></datalist>
+
 <script>
 let TOKEN = '';
 
@@ -246,6 +248,8 @@ function renderCard(item) {
         <option value="global"  ${item.region==='global'  ?'selected':''}>global</option>
         <option value="official"${item.region==='official'?'selected':''}>official</option>
       </select>
+      <label>Event</label>
+      <input class="mod-input event-input" value="${item.event || ''}" list="event-options" placeholder="Same story as… (optional)" />
       <button class="btn btn-approve">Approve</button>
       <button class="btn btn-reject">Reject</button>
     </div>
@@ -254,13 +258,15 @@ function renderCard(item) {
   card.querySelector('.btn-approve').addEventListener('click', async () => {
     const outlet = card.querySelector('.outlet-input').value.trim();
     const region = card.querySelector('.region-select').value;
+    const event  = card.querySelector('.event-input').value.trim();
     if (!outlet) { toast('Set the outlet name first.', 'rejected'); return; }
     try {
-      await api('POST', `/api/admin/approve/${item.share_id}`, { outlet, region });
+      await api('POST', `/api/admin/approve/${item.share_id}`, { outlet, region, event });
       card.classList.add('done');
       adjustStat('stat-pending', -1);
       adjustStat('stat-approved', 1);
       toast(`Approved: ${outlet}`, 'approved');
+      if (event) loadEvents();
       setTimeout(() => card.remove(), 350);
     } catch (e) { toast('Error: ' + e.message, 'rejected'); }
   });
@@ -290,7 +296,7 @@ function renderHistoryRow(item) {
     <div class="hist-score" style="color:${clr}">${item.overall_score ?? '?'}</div>
     <div class="hist-body">
       <div class="hist-title" title="${item.title}">${item.title}</div>
-      <div class="hist-outlet">${item.outlet || '—'}${item.region ? ' · ' + item.region : ''}</div>
+      <div class="hist-outlet">${item.outlet || '—'}${item.region ? ' · ' + item.region : ''}${item.event ? ' · ' + item.event : ''}</div>
     </div>
     ${badge}
     <div class="hist-by">${item.approved_by || 'admin'}${item.approved_at ? ' · ' + timeAgo(item.approved_at) : ''}</div>
@@ -323,6 +329,12 @@ async function loadHistory() {
   items.forEach(item => list.appendChild(renderHistoryRow(item)));
 }
 
+async function loadEvents() {
+  const events = await api('GET', '/api/admin/events');
+  const datalist = document.getElementById('event-options');
+  datalist.innerHTML = events.map(e => `<option value="${e}">`).join('');
+}
+
 // Auth flow
 document.getElementById('auth-btn').addEventListener('click', async () => {
   TOKEN = document.getElementById('token-input').value.trim();
@@ -332,6 +344,7 @@ document.getElementById('auth-btn').addEventListener('click', async () => {
     document.getElementById('app').style.display = 'block';
     loadQueue();
     loadHistory();
+    loadEvents();
   } catch {
     document.getElementById('auth-error').textContent = 'Invalid token.';
     TOKEN = '';

@@ -266,6 +266,34 @@
     }
     .lb-expand:hover { border-color: var(--accent-border); color: var(--accent); }
 
+    /* ── Story comparison ───────────────────────────────────────────────── */
+    .story-groups { display: flex; flex-direction: column; gap: 24px; }
+    .story-group {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 20px;
+    }
+    .story-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
+    .story-name { font-family: var(--font-d); font-size: 16px; font-weight: 600; }
+    .story-spread { font-family: var(--font-m); font-size: 11px; color: var(--text-3); white-space: nowrap; }
+    .story-spread strong { color: var(--text-2); }
+    .story-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
+    .story-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .story-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .story-outlet { font-family: var(--font-m); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+    .story-score { font-family: var(--font-m); font-size: 20px; font-weight: 700; }
+    .story-title { font-size: 12px; font-weight: 500; color: var(--text-1); line-height: 1.4; }
+    .story-beneficiary {
+      font-size: 11px; color: var(--text-3); line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .story-beneficiary strong { color: var(--text-2); font-weight: 600; }
+
     /* ── Share buttons ───────────────────────────────────────────────────── */
     .share-row { display: flex; justify-content: flex-end; padding-top: 4px; }
     .share-btn {
@@ -340,6 +368,7 @@
     </div>
   </a>
   <nav class="header-nav">
+    <a href="#stories">Story Comparison</a>
     <a href="#leaderboard">Leaderboard</a>
     <a href="#showcase">Dataset</a>
     <a href="#about">About</a>
@@ -385,6 +414,17 @@
 
   <!-- Results -->
   <div id="results"></div>
+
+  <!-- Story Comparison -->
+  <div class="section-block" id="stories" style="display:none;">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Same Story, Told Differently</div>
+        <div class="section-sub">The same event, analyzed across multiple outlets, side by side</div>
+      </div>
+    </div>
+    <div class="story-groups" id="story-groups"></div>
+  </div>
 
   <!-- Outlet Leaderboard -->
   <div class="section-block" id="leaderboard">
@@ -714,6 +754,40 @@ fetch('/api/pramaana/showcase')
   .then(data => {
     _showcaseData = data;
     renderShowcase('all');
+  })
+  .catch(() => {});
+
+// ── Story Comparison ─────────────────────────────────────────────────────
+function buildStoryCard(a) {
+  const clr = scoreColor(a.overall_score);
+  return `<div class="story-card">
+    <div class="story-card-top">
+      <div class="story-outlet">${a.outlet}</div>
+      <div class="story-score" style="color:${clr};">${a.overall_score}</div>
+    </div>
+    <div class="story-title">${a.article_title}</div>
+    ${a.narrative_beneficiary ? `<div class="story-beneficiary"><strong>Benefits:</strong> ${a.narrative_beneficiary}</div>` : ''}
+  </div>`;
+}
+
+function buildStoryGroup(g) {
+  const scores = g.articles.map(a => a.overall_score).filter(s => typeof s === 'number');
+  const spread = scores.length ? `<strong>${Math.min(...scores)}</strong>–<strong>${Math.max(...scores)}</strong> spread across ${g.articles.length} outlets` : '';
+  return `<div class="story-group">
+    <div class="story-head">
+      <div class="story-name">${g.event}</div>
+      <div class="story-spread">${spread}</div>
+    </div>
+    <div class="story-cards">${g.articles.map(buildStoryCard).join('')}</div>
+  </div>`;
+}
+
+fetch('/api/pramaana/stories')
+  .then(r => r.json())
+  .then(data => {
+    if (!data.length) return;
+    document.getElementById('stories').style.display = 'block';
+    document.getElementById('story-groups').innerHTML = data.map(buildStoryGroup).join('');
   })
   .catch(() => {});
 

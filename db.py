@@ -58,6 +58,23 @@ def init_db() -> None:
         cur.execute("CREATE INDEX IF NOT EXISTS idx_articles_status  ON articles(status)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_articles_outlet  ON articles(outlet)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_articles_region  ON articles(region)")
+
+        # Migration: 'event' groups articles covering the same story for
+        # side-by-side comparison. Added after the initial schema, so check
+        # for it before altering (a failed ALTER on Postgres poisons the
+        # transaction and would break every statement that follows it).
+        if DATABASE_URL:
+            cur.execute("""
+                SELECT 1 FROM information_schema.columns
+                WHERE table_name='articles' AND column_name='event'
+            """)
+            has_event = bool(cur.fetchall())
+        else:
+            cur.execute("PRAGMA table_info(articles)")
+            has_event = any(row[1] == "event" for row in cur.fetchall())
+        if not has_event:
+            cur.execute("ALTER TABLE articles ADD COLUMN event TEXT")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_articles_event ON articles(event)")
         cur.execute(f"""
             CREATE TABLE IF NOT EXISTS usage (
                 id         {serial} PRIMARY KEY,
@@ -76,6 +93,7 @@ def upsert_article(share_id: str, url: str, result: dict,
     now    = datetime.now(timezone.utc).isoformat()
     outlet = (result.get("outlet") or "").strip()
     region = result.get("region", "")
+    event  = (result.get("event") or "").strip()
     score  = result.get("overall_score")
     rjson  = json.dumps(result)
 
@@ -84,26 +102,27 @@ def upsert_article(share_id: str, url: str, result: dict,
         if DATABASE_URL:
             cur.execute(f"""
                 INSERT INTO articles
-                    (share_id, url, outlet, region, overall_score,
+                    (share_id, url, outlet, region, event, overall_score,
                      result_json, status, submitted_by, submitted_at)
-                VALUES ({PH},{PH},{PH},{PH},{PH},{PH},{PH},{PH},{PH})
+                VALUES ({PH},{PH},{PH},{PH},{PH},{PH},{PH},{PH},{PH},{PH})
                 ON CONFLICT (share_id) DO UPDATE SET
                     outlet        = EXCLUDED.outlet,
                     region        = EXCLUDED.region,
+                    event         = EXCLUDED.event,
                     overall_score = EXCLUDED.overall_score,
                     result_json   = EXCLUDED.result_json,
                     status        = EXCLUDED.status,
                     submitted_by  = EXCLUDED.submitted_by,
                     submitted_at  = EXCLUDED.submitted_at
-            """, (share_id, url, outlet, region, score, rjson,
+            """, (share_id, url, outlet, region, event, score, rjson,
                   status, submitted_by, now))
         else:
             cur.execute(f"""
                 INSERT OR REPLACE INTO articles
-                    (share_id, url, outlet, region, overall_score,
+                    (share_id, url, outlet, region, event, overall_score,
                      result_json, status, submitted_by, submitted_at)
-                VALUES (?,?,?,?,?,?,?,?,?)
-            """, (share_id, url, outlet, region, score, rjson,
+                VALUES (?,?,?,?,?,?,?,?,?,?)
+            """, (share_id, url, outlet, region, event, score, rjson,
                   status, submitted_by, now))
 
 
@@ -119,7 +138,7 @@ def get_pending() -> list[dict]:
     with _conn() as c:
         cur = c.cursor()
         cur.execute("""
-            SELECT share_id, url, outlet, region, overall_score, result_json, submitted_at
+            SELECT share_id, url, outlet, region, event, overall_score, result_json, submitted_at
             FROM articles WHERE status='pending'
             ORDER BY submitted_at DESC
         """)
@@ -130,9 +149,10 @@ def get_pending() -> list[dict]:
             "url":          r[1],
             "outlet":       r[2] or "",
             "region":       r[3] or "",
-            "overall_score": r[4],
-            "result_json":  json.loads(r[5]),
-            "submitted_at": r[6],
+            "event":        r[4] or "",
+            "overall_score": r[5],
+            "result_json":  json.loads(r[6]),
+            "submitted_at": r[7],
         }
         for r in rows
     ]
@@ -142,7 +162,7 @@ def get_history(limit: int = 50) -> list[dict]:
     with _conn() as c:
         cur = c.cursor()
         cur.execute(f"""
-            SELECT share_id, url, outlet, region, overall_score,
+            SELECT share_id, url, outlet, region, event, overall_score,
                    result_json, status, approved_at, approved_by
             FROM articles
             WHERE status IN ('approved','rejected')
@@ -156,27 +176,28 @@ def get_history(limit: int = 50) -> list[dict]:
             "url":           r[1],
             "outlet":        r[2] or "",
             "region":        r[3] or "",
-            "overall_score": r[4],
-            "title":         json.loads(r[5]).get("article_title", r[1]),
-            "status":        r[6],
-            "approved_at":   r[7] or "",
-            "approved_by":   r[8] or "",
+            "event":         r[4] or "",
+            "overall_score": r[5],
+            "title":         json.loads(r[6]).get("article_title", r[1]),
+            "status":        r[7],
+            "approved_at":   r[8] or "",
+            "approved_by":   r[9] or "",
         }
         for r in rows
     ]
 
 
 def approve_article(share_id: str, outlet: str, region: str,
-                    approved_by: str = "admin") -> bool:
+                    event: str = "", approved_by: str = "admin") -> bool:
     now = datetime.now(timezone.utc).isoformat()
     with _conn() as c:
         cur = c.cursor()
         cur.execute(f"""
             UPDATE articles
-            SET status={PH}, outlet={PH}, region={PH},
+            SET status={PH}, outlet={PH}, region={PH}, event={PH},
                 approved_at={PH}, approved_by={PH}
             WHERE share_id={PH}
-        """, ("approved", outlet.strip(), region, now, approved_by, share_id))
+        """, ("approved", outlet.strip(), region, event.strip(), now, approved_by, share_id))
         return (cur.rowcount or 0) > 0
 
 
@@ -239,6 +260,58 @@ def get_leaderboard() -> list[dict]:
             "dimensions": dims,
         })
     result.sort(key=lambda x: x["avg_score"], reverse=True)
+    return result
+
+
+def get_all_events() -> list[str]:
+    """Distinct event tags already in use, for admin autocomplete — keeps
+    moderators from creating a near-duplicate group via a typo."""
+    with _conn() as c:
+        cur = c.cursor()
+        cur.execute("""
+            SELECT DISTINCT event FROM articles
+            WHERE event IS NOT NULL AND event != ''
+            ORDER BY event
+        """)
+        return [row[0] for row in cur.fetchall()]
+
+
+# ── Story comparisons ────────────────────────────────────────────────────────
+
+def get_story_comparisons() -> list[dict]:
+    """Group approved articles that cover the same event, so the same story
+    can be shown side by side across outlets. Only returns events with 2+
+    articles — a group of one is not a comparison."""
+    with _conn() as c:
+        cur = c.cursor()
+        cur.execute("""
+            SELECT event, share_id, url, outlet, overall_score, result_json, approved_at
+            FROM articles
+            WHERE status='approved' AND event IS NOT NULL AND event != ''
+            ORDER BY approved_at DESC
+        """)
+        rows = cur.fetchall()
+
+    grouped: dict = {}
+    for event, share_id, url, outlet, score, rjson, approved_at in rows:
+        r = json.loads(rjson)
+        grouped.setdefault(event, []).append({
+            "share_id":      share_id,
+            "url":           url,
+            "outlet":        outlet or "",
+            "overall_score": score,
+            "article_title": r.get("article_title", ""),
+            "verdict":       r.get("verdict", ""),
+            "narrative_beneficiary": r.get("narrative_beneficiary", ""),
+            "missing_context": r.get("missing_context", []),
+        })
+
+    result = [
+        {"event": event, "articles": sorted(articles, key=lambda a: a["overall_score"] or 0, reverse=True)}
+        for event, articles in grouped.items()
+        if len(articles) >= 2
+    ]
+    result.sort(key=lambda g: len(g["articles"]), reverse=True)
     return result
 
 
