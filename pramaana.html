@@ -299,14 +299,25 @@
     .story-gap-num { font-family: var(--font-d); font-size: 42px; font-weight: 700; color: var(--accent); line-height: 1; }
     .story-gap-label { font-size: 13px; color: var(--text-2); max-width: 360px; line-height: 1.4; }
     .story-gap-label strong { color: var(--text-1); }
+    .story-caveat {
+      font-size: 11px; color: var(--text-3); line-height: 1.5; margin-top: 14px;
+      padding-top: 14px; border-top: 1px dashed var(--border); max-width: 640px;
+    }
+    .story-caveat strong { color: var(--text-2); font-weight: 600; }
 
-    /* Extremes: most / least credible, emphasized */
-    .story-extremes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    @media (max-width: 560px) { .story-extremes { grid-template-columns: 1fr; } }
+    /* All outlets, full cards, horizontally scrollable — nothing demoted
+       to a text row, nothing auto-moving. User controls the pace. */
+    .story-row-wrap { position: relative; margin-bottom: 14px; }
+    .story-cards-row {
+      display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity;
+      padding-bottom: 6px; scrollbar-width: thin;
+    }
+    .story-cards-row::-webkit-scrollbar { height: 5px; }
+    .story-cards-row::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
     .story-card {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: var(--r-sm); padding: 16px; display: flex; flex-direction: column; gap: 8px;
-      position: relative;
+      position: relative; flex: 0 0 260px; scroll-snap-align: start;
     }
     .story-card.extreme-high { border-color: rgba(34,197,94,0.35); }
     .story-card.extreme-low  { border-color: rgba(239,68,68,0.35); }
@@ -322,19 +333,20 @@
     .story-title { font-size: 12px; font-weight: 500; color: var(--text-1); line-height: 1.4; }
     .story-beneficiary {
       font-size: 11px; color: var(--text-3); line-height: 1.5;
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
     }
     .story-beneficiary strong { color: var(--text-2); font-weight: 600; }
-
-    /* Remaining outlets — compact, secondary */
-    .story-others { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
-    .story-other-row {
-      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
-      background: var(--surface-2); border-radius: 6px; font-size: 12px;
+    .story-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border-hover); color: var(--text-1);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      font-family: var(--font-m); font-size: 14px; z-index: 2; transition: all 0.15s;
     }
-    .story-other-score { font-family: var(--font-m); font-weight: 700; min-width: 24px; }
-    .story-other-outlet { color: var(--text-2); flex: 1; }
-    .story-other-title { color: var(--text-3); font-size: 11px; }
+    .story-nav:hover { border-color: var(--accent-border); color: var(--accent); }
+    .story-nav.prev { left: -14px; }
+    .story-nav.next { right: -14px; }
+    @media (max-width: 640px) { .story-nav { display: none; } }
 
     .story-share-btn {
       display: inline-flex; align-items: center; gap: 6px;
@@ -811,12 +823,14 @@ fetch('/api/pramaana/showcase')
   .catch(() => {});
 
 // ── Story Comparison ─────────────────────────────────────────────────────
-function buildExtremeCard(a, kind) {
+function buildStoryCard(a, kind) {
   const clr = scoreColor(a.overall_score);
   const badge = kind === 'high'
     ? '<div class="story-badge high">Most credible</div>'
-    : '<div class="story-badge low">Least credible</div>';
-  return `<div class="story-card extreme-${kind}">
+    : kind === 'low'
+      ? '<div class="story-badge low">Least credible</div>'
+      : '';
+  return `<div class="story-card${kind ? ' extreme-' + kind : ''}">
     ${badge}
     <div class="story-card-top">
       <div class="story-outlet">${a.outlet}</div>
@@ -824,15 +838,6 @@ function buildExtremeCard(a, kind) {
     </div>
     <div class="story-title">${a.article_title}</div>
     ${a.narrative_beneficiary ? `<div class="story-beneficiary"><strong>Benefits:</strong> ${a.narrative_beneficiary}</div>` : ''}
-  </div>`;
-}
-
-function buildOtherRow(a) {
-  const clr = scoreColor(a.overall_score);
-  return `<div class="story-other-row">
-    <div class="story-other-score" style="color:${clr};">${a.overall_score}</div>
-    <div class="story-other-outlet">${a.outlet}</div>
-    <div class="story-other-title">${a.article_title}</div>
   </div>`;
 }
 
@@ -856,23 +861,33 @@ function shareStory(btn, idx) {
   }).catch(() => { prompt('Copy this:', text); });
 }
 
+function scrollStoryRow(btn, idx, dir) {
+  const row = btn.closest('.story-group').querySelector('.story-cards-row');
+  row.scrollBy({ left: dir * 280, behavior: 'smooth' });
+}
+
 function buildStoryGroup(g, idx) {
   const sorted = g.articles.slice().sort((a, b) => (b.overall_score || 0) - (a.overall_score || 0));
   const high = sorted[0], low = sorted[sorted.length - 1];
   const gap  = (high.overall_score ?? 0) - (low.overall_score ?? 0);
-  const others = sorted.slice(1, -1);
+  const cards = sorted.map((a, i) => {
+    const kind = a === high ? 'high' : (a === low && sorted.length > 1 ? 'low' : null);
+    return buildStoryCard(a, kind);
+  }).join('');
+  const needsNav = sorted.length > 3;
 
   return `<div class="story-group">
     <div class="story-name">${g.event}</div>
     <div class="story-gap">
       <div class="story-gap-num">${gap}</div>
-      <div class="story-gap-label">point credibility gap between <strong>${high.outlet}</strong> and <strong>${low.outlet}</strong> covering the exact same event</div>
+      <div class="story-gap-label">point credibility gap between <strong>${high.outlet}</strong> and <strong>${low.outlet}</strong> covering the exact same event · ${sorted.length} outlets, drag or scroll to see all</div>
     </div>
-    <div class="story-extremes">
-      ${buildExtremeCard(high, 'high')}
-      ${buildExtremeCard(low, 'low')}
+    <div class="story-row-wrap">
+      ${needsNav ? `<div class="story-nav prev" onclick="scrollStoryRow(this, ${idx}, -1)">‹</div>` : ''}
+      <div class="story-cards-row">${cards}</div>
+      ${needsNav ? `<div class="story-nav next" onclick="scrollStoryRow(this, ${idx}, 1)">›</div>` : ''}
     </div>
-    ${others.length ? `<div class="story-others">${others.map(buildOtherRow).join('')}</div>` : ''}
+    <div class="story-caveat"><strong>A lower score is not a false-claims verdict.</strong> It usually means the source is structurally one-sided, like a government position paper, a state broadcaster, or an outlet with a declared institutional lean, not that its facts are wrong. Check the "Benefits" note on each card to see what's driving the score.</div>
     <button class="story-share-btn" onclick="shareStory(this, ${idx})">Copy this comparison</button>
   </div>`;
 }
