@@ -319,7 +319,7 @@ PRAMAANA_SEED = [
         "source_url": "https://m.thewire.in/article/media/government-orders-trigger-sweeping-instagram-censorship-days-after-cjp-protest",
         "outlet": "The Wire",
         "region": "india",
-        "event": "CJP Protests & Crackdown (2025)",
+        "event": "CJP Protests & Crackdown (2026)",
         "overall_score": 55,
         "verdict": "The Wire reports a real and documentable phenomenon — government orders under India's IT Act have led to content restrictions on Instagram targeting accounts that covered the CJP youth protest movement. The story raises legitimate free-expression concerns. However, the piece implies direct political causation (protest → censorship) without establishing that the orders specifically targeted protest coverage rather than other content categories, and does not engage with the legal basis under Section 69A of the IT Act under which such orders operate.",
         "dimensions": [
@@ -354,7 +354,7 @@ PRAMAANA_SEED = [
         "source_url": "https://m.thewire.in/article/rights/cjp-gives-48-hour-ultimatum-warns-centre-of-bigger-nationwide-protest",
         "outlet": "The Wire",
         "region": "india",
-        "event": "CJP Protests & Crackdown (2025)",
+        "event": "CJP Protests & Crackdown (2026)",
         "overall_score": 58,
         "verdict": "This is closer to straight news than analysis — The Wire accurately reports the CJP youth movement's demands and the July 24 meeting with BJP leaders JP Nadda and Jitendra Singh. The facts are largely verifiable and the protest events are real. However, the framing consistently positions the CJP as the righteous party and the government as stonewalling, without meaningfully engaging with the government's stated position on NEET reform or the fast-track court proposal that CJP dismissed. The headline framing ('Nothing Less Will Work') quotes the protest group without a government counter-quote.",
         "dimensions": [
@@ -389,7 +389,7 @@ PRAMAANA_SEED = [
         "source_url": "https://www.outlookindia.com/national/cjp-protests-why-public-demonstrations-need-police-permission-in-india",
         "outlet": "Outlook India",
         "region": "india",
-        "event": "CJP Protests & Crackdown (2025)",
+        "event": "CJP Protests & Crackdown (2026)",
         "overall_score": 50,
         "verdict": "Pranay Vatsa's Outlook piece uses the CJP protest as a peg to explain India's legal framework for public demonstrations under Article 19. The constitutional analysis is broadly accurate. However, the article's implicit framing — that police permission requirements are themselves a restriction on democratic protest — understates the legitimate public order rationale for permit systems, and does not engage with the fact that India's higher courts have repeatedly upheld the constitutional validity of these frameworks. The legal explainer doubles as editorial commentary without clearly separating the two.",
         "dimensions": [
