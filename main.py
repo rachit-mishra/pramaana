@@ -68,15 +68,24 @@ def _call_claude(url: str, api_key: str) -> dict:
     client  = anthropic.Anthropic(api_key=api_key)
     message = client.messages.create(
         model="claude-sonnet-4-6",
-        max_tokens=2500,
+        max_tokens=3000,
         system=_SYSTEM_PROMPT,
+        tools=[{
+            "type": "web_fetch_20260209",
+            "name": "web_fetch",
+            "max_uses": 1,
+            "max_content_tokens": 8000,
+        }],
         messages=[{"role": "user", "content": (
-            f"Analyze credibility of: {url}\n"
-            "Analyze based on outlet ownership, funding, editorial history, "
-            "coverage patterns, and cross-source comparison. Return JSON only."
+            f"Fetch and read the article at this URL, then analyze its credibility: {url}\n"
+            "Base the analysis on the actual article content: what claims it makes, what "
+            "sources it cites, what context is included or omitted. Also draw on your "
+            "knowledge of the outlet's ownership, funding, and editorial history. "
+            "If the article cannot be fetched (paywall, blocked, dead link), say so "
+            "explicitly in the verdict rather than guessing at its content. Return JSON only."
         )}],
     )
-    raw = message.content[0].text
+    raw = "".join(b.text for b in message.content if b.type == "text")
     return json.loads(raw[raw.find("{"):raw.rfind("}")+1])
 
 
