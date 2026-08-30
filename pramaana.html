@@ -89,7 +89,22 @@
     @media (max-width: 720px) { .header-nav, .header-gh { display: none; } }
 
     /* ── Page shell ──────────────────────────────────────────────────────── */
-    .page { max-width: 860px; margin: 0 auto; padding: 56px 24px 80px; }
+    .page { max-width: 1180px; margin: 0 auto; padding: 56px 24px 80px; }
+
+    /* ── Top grid: analyzer + live leaderboard side by side ────────────────── */
+    .top-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 40px; align-items: start; }
+    .top-side {
+      position: sticky; top: 76px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 20px; max-height: calc(100vh - 96px); overflow-y: auto;
+    }
+    .top-side-head { margin-bottom: 14px; }
+    .top-side-title { font-family: var(--font-d); font-size: 15px; font-weight: 600; }
+    .top-side-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+    @media (max-width: 900px) {
+      .top-grid { grid-template-columns: 1fr; }
+      .top-side { position: static; max-height: none; }
+    }
 
     /* ── Hero ────────────────────────────────────────────────────────────── */
     .hero { margin-bottom: 44px; }
@@ -242,10 +257,12 @@
       padding: 12px 16px; cursor: pointer;
     }
     .lb-rank { font-family: var(--font-m); font-size: 10px; color: var(--text-3); text-align: center; }
-    .lb-outlet { font-size: 13px; font-weight: 500; color: var(--text-1); }
+    .lb-outlet { font-size: 13px; font-weight: 500; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lb-articles { font-family: var(--font-m); font-size: 9px; color: var(--text-3);
       background: var(--surface-3); border: 1px solid var(--border);
       border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    .top-side .lb-articles { display: none; }
+    .top-side .lb-row { grid-template-columns: 20px 1fr auto; gap: 8px; padding: 10px 12px; }
     .lb-score { font-family: var(--font-m); font-size: 15px; font-weight: 700; text-align: right; min-width: 36px; }
     .lb-bar-wrap { grid-column: 1 / -1; height: 2px; background: var(--surface-3); border-radius: 2px; margin-top: -4px; }
     .lb-bar { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
@@ -364,7 +381,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
       padding: 28px; display: flex; flex-direction: column; gap: 14px;
     }
-    .about-panel p { font-size: 13px; color: var(--text-2); line-height: 1.75; }
+    .about-panel p { font-size: 13px; color: var(--text-2); line-height: 1.75; max-width: 700px; }
     .about-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
     .about-links a {
       font-family: var(--font-m); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
@@ -415,51 +432,53 @@
 <!-- ── Page ──────────────────────────────────────────────────────────────── -->
 <div class="page">
 
-  <!-- Hero -->
-  <div class="hero">
-    <div class="hero-eyebrow">
-      <div class="hero-eyebrow-dot"></div>
-      Pramaana · प्रमाण · Proof, Evidence, Testimony
-    </div>
-    <h1 class="hero-title">Know what you're <em>actually</em> reading.</h1>
-    <p class="hero-desc">
-      Paste any article URL. Pramaana returns a structured credibility analysis across five dimensions,
-      built for South Asian and global geopolitical news. Who funds the source, what's being omitted,
-      and who benefits from the narrative.
-    </p>
-    <div class="hero-dims">
-      <span class="hero-dim-pill">Source Trust</span>
-      <span class="hero-dim-pill">Claim Verifiability</span>
-      <span class="hero-dim-pill">Cross-source Consensus</span>
-      <span class="hero-dim-pill">Narrative Transparency</span>
-      <span class="hero-dim-pill">Contextual Completeness</span>
-    </div>
-  </div>
-
-  <!-- Analyzer -->
-  <div class="analyzer">
-    <div class="analyzer-bar">
-      <input id="url-input" class="analyzer-input" type="url"
-             placeholder="https://www.thehindu.com/news/…" autocomplete="off" spellcheck="false" />
-      <button id="analyze-btn" class="analyzer-btn">Analyze →</button>
-    </div>
-    <div class="analyzer-hint">~$0.01 per analysis · results cached by URL · ~10 seconds</div>
-  </div>
-
-  <!-- Outlet Leaderboard -->
-  <div class="section-block" id="leaderboard">
-    <div class="section-head">
-      <div>
-        <div class="section-title">Outlet Credibility Index</div>
-        <div class="section-sub">Average score across all approved articles, updated as the dataset grows</div>
+  <div class="top-grid">
+    <div class="top-main">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-eyebrow">
+          <div class="hero-eyebrow-dot"></div>
+          Pramaana · प्रमाण · Proof, Evidence, Testimony
+        </div>
+        <h1 class="hero-title">Know what you're <em>actually</em> reading.</h1>
+        <p class="hero-desc">
+          Paste any article URL. Pramaana returns a structured credibility analysis across five dimensions,
+          built for South Asian and global geopolitical news. Who funds the source, what's being omitted,
+          and who benefits from the narrative.
+        </p>
+        <div class="hero-dims">
+          <span class="hero-dim-pill">Source Trust</span>
+          <span class="hero-dim-pill">Claim Verifiability</span>
+          <span class="hero-dim-pill">Cross-source Consensus</span>
+          <span class="hero-dim-pill">Narrative Transparency</span>
+          <span class="hero-dim-pill">Contextual Completeness</span>
+        </div>
       </div>
-    </div>
-    <div class="lb-table" id="lb-table"></div>
-    <button class="lb-expand" id="lb-expand-btn" style="display:none;">Show all outlets</button>
-  </div>
 
-  <!-- Results -->
-  <div id="results"></div>
+      <!-- Analyzer -->
+      <div class="analyzer">
+        <div class="analyzer-bar">
+          <input id="url-input" class="analyzer-input" type="url"
+                 placeholder="https://www.thehindu.com/news/…" autocomplete="off" spellcheck="false" />
+          <button id="analyze-btn" class="analyzer-btn">Analyze →</button>
+        </div>
+        <div class="analyzer-hint">~$0.01 per analysis · results cached by URL · ~10 seconds</div>
+      </div>
+
+      <!-- Results -->
+      <div id="results"></div>
+    </div>
+
+    <!-- Outlet Leaderboard — sticky sidebar, visible without scrolling -->
+    <aside class="top-side" id="leaderboard">
+      <div class="top-side-head">
+        <div class="top-side-title">Outlet Credibility Index</div>
+        <div class="top-side-sub">Average score, updated as the dataset grows</div>
+      </div>
+      <div class="lb-table" id="lb-table"></div>
+      <button class="lb-expand" id="lb-expand-btn" style="display:none;">Show all outlets</button>
+    </aside>
+  </div>
 
   <!-- Story Comparison -->
   <div class="section-block" id="stories" style="display:none;">
@@ -869,7 +888,7 @@ fetch('/api/pramaana/stories')
   .catch(() => {});
 
 // ── Outlet Leaderboard ───────────────────────────────────────────────────
-const LB_CAP = 10;
+const LB_CAP = 6;
 let _lbData = [];
 let _lbExpanded = false;
 
