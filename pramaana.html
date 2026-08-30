@@ -267,32 +267,66 @@
     .lb-expand:hover { border-color: var(--accent-border); color: var(--accent); }
 
     /* ── Story comparison ───────────────────────────────────────────────── */
-    .story-groups { display: flex; flex-direction: column; gap: 24px; }
+    .story-groups { display: flex; flex-direction: column; gap: 28px; }
     .story-group {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r); padding: 20px;
+      border-radius: var(--r); padding: 24px; overflow: hidden;
     }
-    .story-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
-    .story-name { font-family: var(--font-d); font-size: 16px; font-weight: 600; }
-    .story-spread { font-family: var(--font-m); font-size: 11px; color: var(--text-3); white-space: nowrap; }
-    .story-spread strong { color: var(--text-2); }
-    .story-cards {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px; margin-top: 16px;
+    .story-name { font-family: var(--font-d); font-size: 16px; font-weight: 600; color: var(--text-2); margin-bottom: 10px; }
+
+    /* Headline gap stat — the hook */
+    .story-gap {
+      display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+      padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
     }
+    .story-gap-num { font-family: var(--font-d); font-size: 42px; font-weight: 700; color: var(--accent); line-height: 1; }
+    .story-gap-label { font-size: 13px; color: var(--text-2); max-width: 360px; line-height: 1.4; }
+    .story-gap-label strong { color: var(--text-1); }
+
+    /* Extremes: most / least credible, emphasized */
+    .story-extremes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .story-extremes { grid-template-columns: 1fr; } }
     .story-card {
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: var(--r-sm); padding: 14px; display: flex; flex-direction: column; gap: 8px;
+      border-radius: var(--r-sm); padding: 16px; display: flex; flex-direction: column; gap: 8px;
+      position: relative;
     }
+    .story-card.extreme-high { border-color: rgba(34,197,94,0.35); }
+    .story-card.extreme-low  { border-color: rgba(239,68,68,0.35); }
+    .story-badge {
+      font-family: var(--font-m); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase;
+      font-weight: 700; padding: 2px 8px; border-radius: 999px; width: fit-content;
+    }
+    .story-badge.high { background: rgba(34,197,94,0.12); color: var(--stable); }
+    .story-badge.low  { background: rgba(239,68,68,0.12); color: var(--severe); }
     .story-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .story-outlet { font-family: var(--font-m); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
-    .story-score { font-family: var(--font-m); font-size: 20px; font-weight: 700; }
+    .story-score { font-family: var(--font-m); font-size: 22px; font-weight: 700; }
     .story-title { font-size: 12px; font-weight: 500; color: var(--text-1); line-height: 1.4; }
     .story-beneficiary {
       font-size: 11px; color: var(--text-3); line-height: 1.5;
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
     .story-beneficiary strong { color: var(--text-2); font-weight: 600; }
+
+    /* Remaining outlets — compact, secondary */
+    .story-others { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+    .story-other-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      background: var(--surface-2); border-radius: 6px; font-size: 12px;
+    }
+    .story-other-score { font-family: var(--font-m); font-weight: 700; min-width: 24px; }
+    .story-other-outlet { color: var(--text-2); flex: 1; }
+    .story-other-title { color: var(--text-3); font-size: 11px; }
+
+    .story-share-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text-3); font-family: var(--font-m); font-size: 9px;
+      letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 14px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .story-share-btn:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
 
     /* ── Share buttons ───────────────────────────────────────────────────── */
     .share-row { display: flex; justify-content: flex-end; padding-top: 4px; }
@@ -368,10 +402,10 @@
     </div>
   </a>
   <nav class="header-nav">
-    <a href="#stories">Story Comparison</a>
     <a href="#leaderboard">Leaderboard</a>
+    <a href="#stories">Story Comparison</a>
     <a href="#showcase">Dataset</a>
-    <a href="#about">About</a>
+    <a href="https://github.com/rachit-mishra/pramaana/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">Methodology</a>
   </nav>
   <div class="header-spacer"></div>
   <a class="header-gh" href="https://github.com/rachit-mishra/pramaana" target="_blank" rel="noopener">GitHub ↗</a>
@@ -412,6 +446,18 @@
     <div class="analyzer-hint">~$0.01 per analysis · results cached by URL · ~10 seconds</div>
   </div>
 
+  <!-- Outlet Leaderboard -->
+  <div class="section-block" id="leaderboard">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Outlet Credibility Index</div>
+        <div class="section-sub">Average score across all approved articles, updated as the dataset grows</div>
+      </div>
+    </div>
+    <div class="lb-table" id="lb-table"></div>
+    <button class="lb-expand" id="lb-expand-btn" style="display:none;">Show all outlets</button>
+  </div>
+
   <!-- Results -->
   <div id="results"></div>
 
@@ -424,18 +470,6 @@
       </div>
     </div>
     <div class="story-groups" id="story-groups"></div>
-  </div>
-
-  <!-- Outlet Leaderboard -->
-  <div class="section-block" id="leaderboard">
-    <div class="section-head">
-      <div>
-        <div class="section-title">Outlet Credibility Index</div>
-        <div class="section-sub">Average score across all approved articles, updated as the dataset grows</div>
-      </div>
-    </div>
-    <div class="lb-table" id="lb-table"></div>
-    <button class="lb-expand" id="lb-expand-btn" style="display:none;">Show all outlets</button>
   </div>
 
   <!-- Showcase -->
@@ -758,9 +792,13 @@ fetch('/api/pramaana/showcase')
   .catch(() => {});
 
 // ── Story Comparison ─────────────────────────────────────────────────────
-function buildStoryCard(a) {
+function buildExtremeCard(a, kind) {
   const clr = scoreColor(a.overall_score);
-  return `<div class="story-card">
+  const badge = kind === 'high'
+    ? '<div class="story-badge high">Most credible</div>'
+    : '<div class="story-badge low">Least credible</div>';
+  return `<div class="story-card extreme-${kind}">
+    ${badge}
     <div class="story-card-top">
       <div class="story-outlet">${a.outlet}</div>
       <div class="story-score" style="color:${clr};">${a.overall_score}</div>
@@ -770,15 +808,53 @@ function buildStoryCard(a) {
   </div>`;
 }
 
-function buildStoryGroup(g) {
-  const scores = g.articles.map(a => a.overall_score).filter(s => typeof s === 'number');
-  const spread = scores.length ? `<strong>${Math.min(...scores)}</strong>–<strong>${Math.max(...scores)}</strong> spread across ${g.articles.length} outlets` : '';
+function buildOtherRow(a) {
+  const clr = scoreColor(a.overall_score);
+  return `<div class="story-other-row">
+    <div class="story-other-score" style="color:${clr};">${a.overall_score}</div>
+    <div class="story-other-outlet">${a.outlet}</div>
+    <div class="story-other-title">${a.article_title}</div>
+  </div>`;
+}
+
+let _storyGroups = [];
+
+function shareStory(btn, idx) {
+  const g = _storyGroups[idx];
+  const sorted = g.articles.slice().sort((a, b) => (b.overall_score || 0) - (a.overall_score || 0));
+  const high = sorted[0], low = sorted[sorted.length - 1];
+  const gap  = (high.overall_score ?? 0) - (low.overall_score ?? 0);
+  const text = `Same event, told two ways.\n\n"${g.event}"\n\n`
+    + `${high.outlet} scores this coverage ${high.overall_score}/100.\n`
+    + `${low.outlet} scores the same event ${low.overall_score}/100.\n\n`
+    + `${gap}-point gap on the same facts on the ground.\n\n`
+    + `Full breakdown: ${window.location.origin}/pramaana#stories`;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.style.color = 'var(--stable)';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 2000);
+  }).catch(() => { prompt('Copy this:', text); });
+}
+
+function buildStoryGroup(g, idx) {
+  const sorted = g.articles.slice().sort((a, b) => (b.overall_score || 0) - (a.overall_score || 0));
+  const high = sorted[0], low = sorted[sorted.length - 1];
+  const gap  = (high.overall_score ?? 0) - (low.overall_score ?? 0);
+  const others = sorted.slice(1, -1);
+
   return `<div class="story-group">
-    <div class="story-head">
-      <div class="story-name">${g.event}</div>
-      <div class="story-spread">${spread}</div>
+    <div class="story-name">${g.event}</div>
+    <div class="story-gap">
+      <div class="story-gap-num">${gap}</div>
+      <div class="story-gap-label">point credibility gap between <strong>${high.outlet}</strong> and <strong>${low.outlet}</strong> covering the exact same event</div>
     </div>
-    <div class="story-cards">${g.articles.map(buildStoryCard).join('')}</div>
+    <div class="story-extremes">
+      ${buildExtremeCard(high, 'high')}
+      ${buildExtremeCard(low, 'low')}
+    </div>
+    ${others.length ? `<div class="story-others">${others.map(buildOtherRow).join('')}</div>` : ''}
+    <button class="story-share-btn" onclick="shareStory(this, ${idx})">Copy this comparison</button>
   </div>`;
 }
 
@@ -786,6 +862,7 @@ fetch('/api/pramaana/stories')
   .then(r => r.json())
   .then(data => {
     if (!data.length) return;
+    _storyGroups = data;
     document.getElementById('stories').style.display = 'block';
     document.getElementById('story-groups').innerHTML = data.map(buildStoryGroup).join('');
   })
