@@ -201,6 +201,18 @@ def approve_article(share_id: str, outlet: str, region: str,
         return (cur.rowcount or 0) > 0
 
 
+def update_event(share_id: str, event: str) -> bool:
+    """Re-tag an already-approved article's event grouping, e.g. to fix a
+    typo or a stale tag after the canonical event name changes."""
+    with _conn() as c:
+        cur = c.cursor()
+        cur.execute(f"""
+            UPDATE articles SET event={PH}
+            WHERE share_id={PH} AND status='approved'
+        """, (event.strip(), share_id))
+        return (cur.rowcount or 0) > 0
+
+
 def reject_article(share_id: str, rejected_by: str = "admin") -> bool:
     now = datetime.now(timezone.utc).isoformat()
     with _conn() as c:

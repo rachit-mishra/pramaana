@@ -267,3 +267,15 @@ async def admin_reject(share_id: str, request: Request):
     if not ok:
         raise HTTPException(404, "Article not found")
     return JSONResponse({"status": "rejected"})
+
+
+@app.post("/api/admin/update-event/{share_id}")
+async def admin_update_event(share_id: str, request: Request):
+    _require_admin(request)
+    body  = await request.json()
+    event = (body.get("event") or "").strip()
+    loop  = asyncio.get_event_loop()
+    ok    = await loop.run_in_executor(None, db.update_event, share_id, event)
+    if not ok:
+        raise HTTPException(404, "Approved article not found")
+    return JSONResponse({"status": "updated", "event": event})
