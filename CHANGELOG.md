@@ -3,6 +3,23 @@
 All notable changes to Pramaana are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-12-04
+
+### Changed
+- Analyses now read the actual article. Claude is given a web fetch tool
+  and scores what the piece really says (its claims, sources, and what it
+  leaves out) instead of inferring from the URL and outlet. If an article
+  can't be fetched (paywall, block, dead link), the verdict says so
+  rather than guessing.
+
+### Added
+- Admin: an already-approved article's event can be edited, so stories
+  can be regrouped in Story Comparison without re-approving.
+
+### Fixed
+- CJP Protests event carried the wrong year (2025), splitting its
+  coverage into two story groups. Now tagged 2026.
+
 ## [0.3.1] — 2026-08-30
 
 ### Fixed
